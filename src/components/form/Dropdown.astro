@@ -1,0 +1,31 @@
+---
+/**
+ * Lista desplegable del sitio: la única que escribe un <select>. Con
+ * JavaScript se ve la lista propia (src/lib/dropdown.ts); sin él, la nativa.
+ * La etiqueta es un <label for={id}> del que lo usa.
+ */
+import Icon from '../site/Icon.astro';
+
+interface Props {
+  id: string;
+  name: string;
+  /** La primera opción, con valor vacío: dice qué elegir o «Todas…». */
+  placeholder?: string;
+  options: readonly (string | { value: string; label: string })[];
+  value?: string;
+  required?: boolean;
+  disabled?: boolean;
+  /** Píldora de 48 para filtros, en vez del campo de 56. */
+  pill?: boolean;
+  describedby?: string;
+  class?: string;
+}
+const { id, name, placeholder, options, value = '', required, disabled, pill = false, describedby, class: cls } = Astro.props;
+const items = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
+---
+<div class:list={['dd', { 'dd--pill': pill }, cls]}><select class="inp dd__sel" id={id} name={name} required={required} disabled={disabled} aria-describedby={describedby}>{placeholder !== undefined && <option value="">{placeholder}</option>}{items.map((o) => <option value={o.value} selected={o.value === value && value !== ''}>{o.label}</option>)}</select><button class="inp dd__btn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls={`${id}-lista`} hidden><span class="dd__v"></span></button><Icon name="chev" class="dd__chev" /><ul class="dd__list" id={`${id}-lista`} role="listbox" hidden></ul><template><Icon name="tick" small class="dd__tick" /></template></div>
+
+<script>
+  import { dropdowns } from '../../lib/dropdown';
+  dropdowns();
+</script>

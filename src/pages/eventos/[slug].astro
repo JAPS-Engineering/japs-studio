@@ -1,0 +1,12 @@
+---
+import EventoView from '../../views/EventoView.astro';
+import { fichas, type Evento } from '../../lib/agenda';
+
+export function getStaticPaths() {
+  return fichas.map((evento) => ({ params: { slug: evento.slug }, props: { evento } }));
+}
+
+const { evento } = Astro.props as { evento: Evento };
+---
+
+<EventoView evento={evento} />

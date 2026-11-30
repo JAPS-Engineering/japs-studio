@@ -28,7 +28,7 @@ src/layouts/Base    <head>, loader, sprite de íconos, header, footer y botón d
 src/components/
   site/             header, footer, Logo, Icon, Cta, ProductLogo, PartnerTag, RoundPhoto, Ciuc, EngMark…
   home/             secciones de la portada (Hero, WhatIsStudio, HowWeWork, Solutions, About, Engineering)
-  form/             ContactForm y sus campos (TextField, ChoiceField, SelectField)
+  form/             ContactForm y sus campos (TextField, ChoiceField, SelectField) y Dropdown, la lista desplegable del sitio
   seo/Seo           título, descripción, canonical, Open Graph y Twitter Card
 src/data/           site (contacto y enlaces externos), nav (rutas y menú), productos, equipo
 src/styles/         secciones de cada página: home.css, portafolio.css, contacto.css
@@ -67,7 +67,9 @@ design-system/
 - **Campañas**: `src/lib/contact-attribution.mjs` conserva la primera campaña UTM de la pestaña en sessionStorage y la transmite en enlaces a JAPS que no tengan campaña explícita. Sin almacenamiento usa la URL actual. La implementación y sus pruebas se mantienen iguales en ambos sitios. Prueba local: `node scripts/contact-attribution.test.mjs`.
 - **Compatibilidad**: publicar primero Core con la migración `0011_contacto_sitio_idea_campana`, luego JAPS con la política 1.2.4 y finalmente Studio. El formulario envía `consentVersion=1.2.4`. Actualizar la ficha TextField del Design System junto con la publicación del sitio.
 
-Las rutas son `/`, `/portafolio` y `/contacto`. `build.format: 'file'` genera `portafolio.html` y `contacto.html`, así que GitHub Pages sirve ambas formas y los enlaces antiguos con `.html` siguen funcionando. El sitemap lo genera `@astrojs/sitemap`.
+- **Agenda tech**: `src/data/agenda/eventos.json`, que no se edita a mano (`docs/eventos.md`).
+
+Las rutas son `/`, `/portafolio`, `/contacto`, `/eventos/` y `/eventos/<slug>`. `build.format: 'preserve'` genera `portafolio.html` y `contacto.html`, así que GitHub Pages sirve ambas formas y los enlaces antiguos con `.html` siguen funcionando. El sitemap lo genera `@astrojs/sitemap`.
 
 ## Publicación
 

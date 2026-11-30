@@ -1,6 +1,6 @@
 ---
 /** Lista desplegable con etiqueta y ayuda. */
-import Icon from '../site/Icon.astro';
+import Dropdown from './Dropdown.astro';
 
 interface Props {
   id: string;
@@ -12,4 +12,4 @@ interface Props {
 }
 const { id, name, label, hint, placeholder, options } = Astro.props;
 ---
-<div class="fld"><label class="fld__l" for={id}>{label}</label>{hint && <p class="fld__h" id={`${id}-h`}>{hint}</p>}<span class="select"><select class="inp" id={id} name={name} aria-describedby={hint ? `${id}-h` : undefined}><option value="">{placeholder}</option>{options.map((o) => <option>{o}</option>)}</select><Icon name="chev" /></span></div>
+<div class="fld"><label class="fld__l" for={id}>{label}</label>{hint && <p class="fld__h" id={`${id}-h`}>{hint}</p>}<Dropdown id={id} name={name} placeholder={placeholder} options={options} describedby={hint ? `${id}-h` : undefined} /></div>

@@ -13,6 +13,11 @@ interface Props {
   title: string;
   description: string;
   schema?: Record<string, unknown>;
+  canonicalPath?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  unavailableAfter?: string;
+  feed?: { href: string; title: string };
   /** Páginas internas: el contenido empieza bajo el header. */
   sub?: boolean;
   /** Ancla del bloque de cierre del footer. */

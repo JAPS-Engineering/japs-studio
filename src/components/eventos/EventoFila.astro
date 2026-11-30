@@ -1,0 +1,29 @@
+---
+/** Una fila del calendario: el día manda, en cifra grande. Con ficha, el título
+ *  lleva a nuestra página; sin ella, al sitio del organizador. */
+import Icon from '../site/Icon.astro';
+import EventoLogo from './EventoLogo.astro';
+import EventoMarca from './EventoMarca.astro';
+import { cuando, diaNumero, diaSemana, donde, enlaceOrganizador, gratis, horario, mesDe, type Evento } from '../../lib/agenda';
+
+interface Props {
+  evento: Evento;
+  /** El día va solo en la primera fila de cada fecha. */
+  primero?: boolean;
+  /** Fuera del calendario, donde ningún título dice el mes. */
+  conMes?: boolean;
+}
+const { evento, primero = true, conMes = false } = Astro.props;
+const varios = evento.inicio.slice(0, 10) !== evento.fin.slice(0, 10);
+const datos = [varios ? cuando(evento) : horario(evento), donde(evento), evento.organizador].filter(Boolean).join(' · ');
+---
+<li class:list={['ev-fila', { 'ev-fila--sigue': !primero }]} data-evento data-tipo={evento.tipo} data-ciudad={evento.ciudad} data-gratis={gratis(evento) ? 'si' : 'no'} data-termina={evento.termina}>
+  <time class="ev-dia" datetime={evento.inicio}><b aria-hidden="true">{diaNumero(evento)}</b><span aria-hidden="true">{conMes ? mesDe(evento).nombre.toLowerCase() : diaSemana(evento)}</span><span class="vh">{cuando(evento)}</span></time>
+  <EventoLogo evento={evento} />
+  <div class="ev-cuerpo">
+    <h4>{evento.ficha ? <a href={evento.href}>{evento.titulo}</a> : <a href={enlaceOrganizador(evento)} target="_blank" rel="noopener">{evento.titulo}<Icon name="out" small /><span class="vh"> (sitio del organizador, se abre en una pestaña nueva)</span></a>}</h4>
+    {evento.bajada && <p class="ev-bajada">{evento.bajada}</p>}
+    <p class="ev-datos">{datos}</p>
+  </div>
+  <p class="ev-marcas"><EventoMarca tipo={evento.tipo} />{evento.costo && <EventoMarca costo={evento.costo} />}</p>
+</li>

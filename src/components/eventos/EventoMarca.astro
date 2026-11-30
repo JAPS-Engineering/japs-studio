@@ -1,0 +1,15 @@
+---
+/** Etiqueta de un evento: su tipo o su costo, cada uno con ícono y color. El
+ *  texto siempre lo dice también: el color nunca es lo único que distingue. */
+import Icon from '../site/Icon.astro';
+import { TIPOS, type Evento } from '../../lib/agenda';
+
+type Props = { tipo: Evento['tipo']; ciudad?: string; costo?: never } | { costo: string; tipo?: never; ciudad?: never };
+const { tipo, ciudad, costo } = Astro.props;
+const gratis = costo?.trim().toLowerCase() === 'gratis';
+---
+{tipo ? (
+  <span class="ev-marca" data-color={tipo}><Icon name={`ev-${tipo}`} small />{[TIPOS[tipo].uno, ciudad].filter(Boolean).join(' · ')}</span>
+) : (
+  <span class="ev-marca ev-marca--costo" data-color={gratis ? 'gratis' : 'pago'}><Icon name={gratis ? 'ev-gratis' : 'ev-pago'} small />{costo}</span>
+)}
