@@ -6,11 +6,24 @@ interface Props {
   title: string;
   description: string;
   schema?: Record<string, unknown>;
+  /** Ruta canónica, si no es la de la URL sin extensión. */
+  canonicalPath?: string;
+  /** Imagen para compartir (1200 × 630, JPG) bajo public/. */
+  ogImage?: string;
+  noindex?: boolean;
+  /** Instante desde el que la página ya no debe aparecer en buscadores. */
+  unavailableAfter?: string;
+  /** Feed propio de la sección. */
+  feed?: { href: string; title: string };
 }
-const { title, description, schema } = Astro.props;
+const { title, description, schema, canonicalPath, ogImage = site.ogImage, noindex = false, unavailableAfter, feed } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
-const canonical = new URL(path, site.url).href;
-const image = new URL(site.ogImage, site.url).href;
+const canonical = new URL(canonicalPath ?? path, site.url).href;
+const image = new URL(ogImage, site.url).href;
+const imageAlt = ogImage === site.ogImage ? site.ogImageAlt : title;
+/* `<` escapado: hay textos que no escribimos nosotros (títulos de eventos) y
+   ninguno puede cerrar la etiqueta <script>. */
+const schemaText = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 <title>{title}</title>
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
@@ -18,7 +31,9 @@ const image = new URL(site.ogImage, site.url).href;
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-<meta name="robots" content="index, follow" />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+{!noindex && unavailableAfter && <meta name="robots" content={`unavailable_after: ${unavailableAfter}`} />}
+{feed && <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />}
 <meta name="theme-color" content="#020304" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
@@ -31,9 +46,9 @@ const image = new URL(site.ogImage, site.url).href;
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={site.ogImageAlt} />
+<meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
-{schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+{schema && <script type="application/ld+json" set:html={schemaText} />}

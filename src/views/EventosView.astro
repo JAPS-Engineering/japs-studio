@@ -1,0 +1,162 @@
+---
+/** /eventos. Todo el calendario está en el HTML y se lee sin JavaScript; los
+ *  filtros solo ocultan. */
+import Base from '../layouts/Base.astro';
+import '../styles/portafolio.css';
+import '../styles/eventos.css';
+import Dropdown from '../components/form/Dropdown.astro';
+import EventoLogo from '../components/eventos/EventoLogo.astro';
+import EventoMarca from '../components/eventos/EventoMarca.astro';
+import EventoFila from '../components/eventos/EventoFila.astro';
+import Cta from '../components/site/Cta.astro';
+import Icon from '../components/site/Icon.astro';
+import RoundPhoto from '../components/site/RoundPhoto.astro';
+import { site } from '../data/site';
+import { EVENTOS_PATH, TIPOS, anteriores, cuando, donde, enlaceOrganizador, fechaLarga, fichas, generado, gratis, horario, mesDe, resumen, vigentes, type Evento } from '../lib/agenda';
+import { abs, indiceSchema } from '../lib/schema-eventos';
+
+const title = 'Hackatones y eventos tech en Chile · JAPS Studio';
+const description = 'Calendario de hackatones, talleres, conferencias y meetups de tecnología en Chile, revisado cada semana por JAPS Studio.';
+const proponer = `mailto:${site.email}?subject=${encodeURIComponent('Evento para la agenda tech')}&body=${encodeURIComponent('Nombre del evento:\nFecha y hora:\nCiudad y lugar:\nSitio o inscripción:\n')}`;
+
+const hackatones = vigentes.filter((e) => e.tipo === 'hackaton').slice(0, 2);
+const fotos = ['/img/heros/taller.jpg', '/img/heros/laboratorio.jpg'];
+
+/* Meses, y dentro de cada uno las filas en orden. */
+const meses: { clave: string; nombre: string; anio: number; filas: { evento: Evento; primero: boolean }[] }[] = [];
+for (const evento of vigentes) {
+  const mes = mesDe(evento);
+  let grupo = meses.at(-1);
+  if (grupo?.clave !== mes.clave) meses.push((grupo = { ...mes, filas: [] }));
+  const previo = grupo.filas.at(-1)?.evento;
+  grupo.filas.push({ evento, primero: previo?.inicio.slice(0, 10) !== evento.inicio.slice(0, 10) });
+}
+
+const porTipo = new Map<Evento['tipo'], number>();
+for (const { tipo } of vigentes) porTipo.set(tipo, (porTipo.get(tipo) ?? 0) + 1);
+const tipos = (Object.keys(TIPOS) as Evento['tipo'][]).filter((tipo) => porTipo.has(tipo));
+/* En el encabezado, los tipos con más eventos; la hackatón siempre primero. */
+const cifras = [...tipos].filter((t) => t !== 'otro').sort((a, b) => Number(b === 'hackaton') - Number(a === 'hackaton') || porTipo.get(b)! - porTipo.get(a)!).slice(0, 5);
+const ciudades = [...new Set(vigentes.map((e) => e.ciudad).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+const hayGratis = vigentes.some(gratis) && vigentes.some((e) => !gratis(e));
+const visibles = [...fichas.filter((e) => !e.terminado), ...anteriores];
+const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].uno : TIPOS[tipo].varios);
+---
+<Base title={title} description={description} canonicalPath={EVENTOS_PATH} ogImage="/img/og/eventos.jpg" noindex={visibles.length + vigentes.length === 0}
+  feed={{ href: abs(`${EVENTOS_PATH}feed.xml`), title: 'Agenda tech Chile' }}
+  schema={indiceSchema({ title, description, modified: generado, fichas: visibles })} sub>
+<div class="cq"><div class="pp ev">
+  <header class="g3-hero"><span class="label">Agenda tech</span><h1 class="pp-t">Eventos tech en Chile.</h1>
+    <div class="ev-intro"><p class="g3-lead">{resumen()}</p>
+      {cifras.length > 0 && <ul class="ev-cifras" aria-label="Eventos por tipo">{cifras.map((tipo) => <li data-color={tipo}><span>{nombre(tipo)}</span><b class:list={{ 'ev-dos': porTipo.get(tipo)! > 9 }}>{porTipo.get(tipo)}</b><Icon name={`ev-${tipo}`} /></li>)}</ul>}
+    </div></header>
+
+  {hackatones.length > 0 && (
+    <section class="ev-hacks" aria-labelledby="ev-hackatones" data-bloque><h2 class="ev-h2" id="ev-hackatones">Próximas hackatones</h2>
+      <div class:list={['ev-paneles', { 'ev-paneles--uno': hackatones.length === 1 }]}>{hackatones.map((e, i) => (
+        <article class="stage ev-panel" data-evento data-termina={e.termina}><RoundPhoto src={fotos[i]!} scrim="all" lazy={i > 0}>
+          <div class="ev-panel__c"><EventoLogo evento={e} grande lazy={i > 0} /><h3>{e.titulo}</h3><p class="ev-panel__f"><time datetime={e.inicio}>{cuando(e)}</time>{horario(e) && <span>, {horario(e)}</span>}</p><p>{donde(e)}</p><p class="ev-marcas"><EventoMarca tipo={e.tipo} />{e.costo && <EventoMarca costo={e.costo} />}</p></div></RoundPhoto>
+          <div class="nt nt--br">{e.ficha ? <Cta href={e.href} label="Ver la hackatón" aria-label={`Ver la hackatón ${e.titulo}`} /> : <Cta href={enlaceOrganizador(e)} label="Ir al sitio oficial" icon="out" target="_blank" rel="noopener" aria-label={`Ir al sitio oficial de ${e.titulo}`} />}</div></article>
+      ))}</div></section>
+  )}
+
+  <section class="ev-cal" id="calendario" aria-labelledby="ev-calendario">
+    <div class="ev-cal__h"><h2 class="ev-h2" id="ev-calendario">Calendario</h2><p class="ev-sus"><a class="tlink" href={`webcal://${new URL(site.url).host}${EVENTOS_PATH}eventos.ics`}>Suscribirme a la agenda</a><a class="tlink" href={`${EVENTOS_PATH}feed.xml`}>RSS</a></p></div>
+    {vigentes.length === 0 ? <p class="g3-lead">No hay eventos publicados en este momento. La agenda se revisa cada semana.</p> : (
+      <Fragment>
+        <form class="ev-filtros" data-filtros hidden aria-label="Filtrar eventos">
+          <fieldset class="chs"><legend class="vh">Tipo de evento: elige uno o varios</legend><div class="chs__g">
+            {tipos.map((tipo) => <Fragment><input class="chp-in" type="checkbox" name="tipo" value={tipo} id={`t-${tipo}`} /><label class="chp" for={`t-${tipo}`} data-color={tipo}><Icon name={`ev-${tipo}`} />{TIPOS[tipo].varios}</label></Fragment>)}
+          </div></fieldset>
+          <div class="ev-filtros__2">
+            {ciudades.length > 1 && <div class="ev-ciudad"><label class="vh" for="f-ciudad">Ciudad</label><Dropdown id="f-ciudad" name="ciudad" placeholder="Todas las ciudades" options={ciudades} pill /></div>}
+            {hayGratis && <span class="ev-gratis"><input class="chp-in" type="checkbox" name="gratis" value="si" id="f-gratis" /><label class="chp" for="f-gratis" data-color="gratis"><Icon name="ev-gratis" />Solo gratis</label></span>}
+          </div>
+          <p class="ev-cuenta" data-cuenta aria-live="polite"></p>
+        </form>
+        {meses.map((mes) => (
+          <section class="ev-mes" aria-labelledby={`mes-${mes.clave}`} data-bloque><h3 id={`mes-${mes.clave}`}>{mes.nombre} <span>{mes.anio}</span></h3>
+            <ol class="ev-filas">{mes.filas.map(({ evento, primero }) => <EventoFila evento={evento} primero={primero} />)}</ol></section>
+        ))}
+        <p class="g3-lead" data-sin-resultados hidden>Ningún evento coincide con estos filtros.</p>
+      </Fragment>
+    )}
+  </section>
+
+  <section class="ev-metodo" aria-labelledby="ev-metodo"><h2 class="ev-h2" id="ev-metodo">Cómo se arma esta agenda</h2>
+    <div class="ev-metodo__g">
+      <div><h3>Qué eventos aparecen</h3><p>Hackatones, competencias, talleres, conferencias, charlas, meetups y lanzamientos de tecnología que ocurren en Chile, con fecha anunciada y abiertos al público.</p></div>
+      <div><h3>De dónde salen</h3><p>Cada semana leemos calendarios públicos de comunidades, universidades, gremios y organizadores. Una persona revisa cada evento antes de publicarlo.</p></div>
+      <div><h3>Quién escribe los resúmenes</h3><p>Los resúmenes son nuestros: se redactan con ayuda de IA a partir de la página del organizador y una persona los revisa. Confirma la fecha y el lugar en el sitio oficial antes de ir.</p></div>
+    </div>
+    <p class="meta">Actualizado el <time datetime={generado}>{fechaLarga(generado)}</time>. JAPS Studio no organiza estos eventos. También está en <a href={`${EVENTOS_PATH}eventos.json`}>JSON</a>.</p></section>
+
+  {anteriores.length > 0 && (
+    <section class="ev-ant" aria-labelledby="ev-anteriores"><h2 class="ev-h2" id="ev-anteriores">Ediciones anteriores</h2>
+      <ul>{anteriores.slice(0, 12).map((e) => <li><a href={e.href}>{e.titulo}</a><span>{cuando(e)}</span></li>)}</ul></section>
+  )}
+
+  <section class="stage g3-cta m-flow" aria-labelledby="ev-proponer"><RoundPhoto src="/img/heros/conversacion.jpg" scrim="all" /><div class="g3-cta__c"><h3 id="ev-proponer">¿Organizas un evento tech?</h3><p>Cuéntanos cuándo y dónde es, y lo revisamos para sumarlo a la agenda.</p></div>
+    <div class="nt nt--b"><Cta href={proponer} label="Proponer un evento" large /></div></section>
+</div></div>
+</Base>
+
+<script>
+  const filtros = document.querySelector<HTMLFormElement>('[data-filtros]');
+  const cuenta = document.querySelector<HTMLElement>('[data-cuenta]');
+  const sinResultados = document.querySelector<HTMLElement>('[data-sin-resultados]');
+  const todos = [...document.querySelectorAll<HTMLElement>('[data-evento]')];
+  const filas = todos.filter((el) => el.dataset.tipo);
+
+  // El sitio se publica una vez por semana: lo que terminó desde entonces se oculta aquí
+  const termino = (el: HTMLElement) => Date.parse(el.dataset.termina ?? '') <= Date.now();
+
+  function aplicar() {
+    const valor = filtros ? new FormData(filtros) : new FormData();
+    const tipos = valor.getAll('tipo').map(String); // sin ninguno elegido, todos
+    const ciudad = String(valor.get('ciudad') ?? '');
+    const gratis = valor.get('gratis') === 'si';
+    for (const el of todos) {
+      const d = el.dataset;
+      const calza = !d.tipo || ((tipos.length === 0 || tipos.includes(d.tipo)) && (!ciudad || d.ciudad === ciudad) && (!gratis || d.gratis === 'si'));
+      el.hidden = termino(el) || !calza;
+    }
+    document.querySelectorAll<HTMLElement>('[data-bloque]').forEach((b) => (b.hidden = !b.querySelector('[data-evento]:not([hidden])')));
+    // El día va en la primera fila visible de cada fecha
+    let previo = '';
+    for (const el of filas.filter((f) => !f.hidden)) {
+      const dia = el.querySelector('time')?.dateTime.slice(0, 10) ?? '';
+      el.classList.toggle('ev-fila--sigue', dia === previo);
+      previo = dia;
+    }
+    const total = filas.filter((f) => !f.hidden).length;
+    if (cuenta) cuenta.textContent = tipos.length || ciudad || gratis ? (total === 1 ? '1 evento' : `${total} eventos`) : '';
+    if (sinResultados) sinResultados.hidden = total > 0;
+    return { tipo: tipos, ciudad: ciudad ? [ciudad] : [], gratis: gratis ? ['si'] : [] };
+  }
+
+  if (filtros) {
+    const q = new URL(location.href).searchParams;
+    const pedidos = q.getAll('tipo');
+    filtros.querySelectorAll<HTMLInputElement>('[name=tipo]').forEach((c) => (c.checked = pedidos.includes(c.value)));
+    const select = filtros.querySelector('select');
+    if (select) {
+      select.value = q.get('ciudad') ?? '';
+      if (select.selectedIndex < 0) select.value = '';
+      select.dispatchEvent(new Event('dd:sync'));
+    }
+    const casilla = filtros.querySelector<HTMLInputElement>('[name=gratis]');
+    if (casilla) casilla.checked = q.get('gratis') === 'si';
+    filtros.hidden = false;
+    filtros.addEventListener('submit', (e) => e.preventDefault());
+    filtros.addEventListener('change', () => {
+      const url = new URL(location.href);
+      for (const [k, valores] of Object.entries(aplicar())) {
+        url.searchParams.delete(k);
+        valores.forEach((v) => url.searchParams.append(k, v));
+      }
+      history.replaceState(history.state, '', url);
+    });
+  }
+  aplicar();
+</script>

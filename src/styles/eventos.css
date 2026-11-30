@@ -1,0 +1,244 @@
+/* Agenda tech: calendario y ficha. Se apoya en portafolio.css (.pp, .g3-hero, .g3-cta). */
+.ev [hidden] { display: none !important; }
+.ev dl, .ev dd, .ev h4 { margin: 0; }
+.ev .g3-hero .pp-t { font-size: clamp(40px, 8cqw, 124px); }
+/* Un color por tipo de evento, solo en la agenda: el agua sigue siendo el único color de acción y es el de la
+   hackatón (algo más viva), que es lo que más se busca. Acompaña al ícono y al texto; nunca distingue solo. */
+.ev [data-color] { --c: var(--muted); }
+.ev [data-color="hackaton"] { --c: #4FF3EE; }
+.ev [data-color="competencia"] { --c: #FF9F2E; }
+.ev [data-color="workshop"] { --c: #6AA8FF; }
+.ev [data-color="conferencia"] { --c: #B88FFF; }
+.ev [data-color="charla"] { --c: #C8F53A; }
+.ev [data-color="meetup"] { --c: #FF74B8; }
+.ev [data-color="networking"] { --c: #FFD62E; }
+.ev [data-color="lanzamiento"] { --c: #FF8060; }
+.ev [data-color="gratis"] { --c: #3DF08A; }
+
+.ev-h2 { font: 400 clamp(30px, 3.8cqw, 56px) / 1.06 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; }
+.ev a:not(.cta, .pill-s, .tlink) { text-underline-offset: 4px; text-decoration-color: var(--accent); }
+
+.ev-intro { display: grid; gap: 40px; padding-top: 32px; margin-top: 12px; border-top: 1px solid var(--hairline); }
+.ev-intro .g3-lead { max-width: 64ch; }
+/* En una superficie grande el color pleno encandila: las tarjetas lo llevan un punto más bajo, sin lavarlo. */
+.ev [data-color="hackaton"] { --c-suave: #4FD3D0; }
+.ev [data-color="competencia"] { --c-suave: #F0A14A; }
+.ev [data-color="workshop"] { --c-suave: #6F9FEA; }
+.ev [data-color="conferencia"] { --c-suave: #AB88EA; }
+.ev [data-color="charla"] { --c-suave: #B7D94F; }
+.ev [data-color="meetup"] { --c-suave: #EA79B0; }
+.ev [data-color="networking"] { --c-suave: #EBC645; }
+.ev [data-color="lanzamiento"] { --c-suave: #F0866B; }
+/* Tarjetas del color de cada tipo. El ícono va del color del fondo, grande y cortado por la esquina. */
+.ev-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.ev-cifras li { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 216px; padding: 24px 26px 22px; border-radius: var(--r-tile); background: var(--c-suave, var(--c)); color: var(--bg); overflow: hidden; }
+.ev-cifras span { font-size: 18px; font-weight: 500; line-height: 1.25; }
+.ev-cifras b { font: 400 clamp(60px, 5.6cqw, 88px) / 0.85 var(--font-sans); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.ev-cifras .ico { --s: clamp(128px, 11.4cqw, 176px); position: absolute; right: calc(var(--s) * -0.14); bottom: calc(var(--s) * -0.14); width: var(--s); height: var(--s); color: var(--bg); stroke-width: 1.5; }
+
+.ev-cifras b.ev-dos { zoom: 0.72; }
+
+/* Hackatones: panel con foto y la acción en la muesca */
+.ev-hacks, .ev-cal, .ev-metodo, .ev-ant, .ev-otros { display: grid; gap: 32px; min-width: 0; }
+.ev-paneles { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; }
+.ev-paneles--uno { grid-template-columns: minmax(0, 1fr); }
+/* El alto lo da el contenido: un nombre o una sede largos no se salen de la foto */
+.ev-panel { display: grid; min-height: 480px; }
+.ev-panel[hidden] { display: none; }
+.ev .ev-panel > .rnd { position: relative; inset: auto; display: grid; }
+.ev-panel .nt { --r: 42px; }
+.ev-panel .ev-marcas { justify-content: flex-start; max-width: none; padding-top: 4px; }
+.ev-panel .ev-marca--costo { background: var(--glass); }
+.ev-panel__c { position: relative; z-index: 2; display: grid; align-content: end; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 48px 40px 132px; min-width: 0; }
+.ev-panel__c .ev-logo { margin-bottom: 6px; }
+.ev-panel__c h3 { font: 400 clamp(30px, 3.6cqw, 54px) / 1.04 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
+.ev-panel__c p { font-size: 16px; line-height: 1.45; max-width: 46ch; }
+.ev-panel__c .ev-panel__f { font-size: 20px; font-weight: 500; color: var(--accent); }
+
+.ev-panel .scrim { background: linear-gradient(0deg, #020304F2 0%, #020304C7 48%, #02030426 100%); }
+
+/* Calendario: directo sobre el fondo; la cifra del día es lo único grande */
+.ev-cal { scroll-margin-top: 120px; }
+.ev-cal__h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; }
+.ev-sus { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.ev-filtros { display: grid; gap: 32px; padding-block: 8px; }
+.ev-filtros .chs__g { justify-content: center; }
+.ev-filtros .chp { min-height: 48px; padding: 8px 20px; }
+/* El filtro lleva su color apagado y se llena al elegirlo, como la etiqueta. */
+.ev-filtros .chp:not([data-color]) { --c: var(--accent); }
+.ev-filtros .chp { justify-content: center; background: color-mix(in srgb, var(--c) 20%, var(--bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+.ev-filtros .chp:hover { background: color-mix(in srgb, var(--c) 32%, var(--bg)); }
+.ev-filtros .chp .ico { display: block; color: var(--c); }
+.ev-filtros .chp-in:checked + .chp { background: var(--c); color: var(--bg); padding-left: 20px; }
+.ev-filtros .chp-in:checked + .chp .ico { color: inherit; }
+.ev-filtros__2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; }
+.ev-ciudad { width: 260px; }
+.ev-gratis { position: relative; }
+/* Reserva su línea: aparecer no mueve el calendario */
+.ev-cuenta { min-height: 24px; margin-top: -8px; text-align: center; color: var(--muted); font-size: 15px; }
+.ev-mes { display: grid; gap: 24px; padding-top: 32px; }
+.ev-mes h3 { font: 400 clamp(44px, 6.6cqw, 96px) / 1 var(--font-sans); letter-spacing: -0.045em; }
+.ev-mes h3 span { color: var(--step); }
+.ev-filas { list-style: none; margin: 0; padding: 0; }
+.ev-fila { display: grid; grid-template-columns: 200px 64px minmax(0, 1fr) auto; gap: 12px 28px; align-items: start; padding: 28px 0; border-top: 1px solid var(--hairline); }
+.ev-fila--sigue { border-top-color: transparent; padding-top: 0; }
+.ev-fila--sigue .ev-dia { visibility: hidden; height: 0; }
+.ev-dia { display: flex; align-items: baseline; gap: 14px; }
+.ev-dia b { font: 400 56px / 0.9 var(--font-sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; min-width: 72px; color: var(--accent); }
+.ev-dia span:not(.vh) { color: var(--muted); font-size: 15px; }
+/* Logo: cuadrado redondeado para que quepan marcas de cualquier forma; sin logo, el ícono del tipo. */
+.ev-logo { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 18px; overflow: hidden; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
+.ev-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ev-logo--icono { background: color-mix(in srgb, var(--c) 18%, var(--bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); color: var(--c); }
+.ev-logo--icono .ico { width: 30px; height: 30px; }
+.ev-logo--xl { width: 88px; height: 88px; border-radius: 24px; }
+.ev-logo--xl .ico { width: 42px; height: 42px; }
+.ev-cuerpo { display: grid; gap: 6px; max-width: 74ch; min-width: 0; }
+.ev-cuerpo h4 { font: 400 24px / 1.25 var(--font-sans); letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+.ev-cuerpo h4 a { text-decoration: none; }
+.ev-cuerpo h4 a:hover { color: var(--accent); }
+.ev-cuerpo h4 .ico { margin-left: 8px; color: var(--muted); }
+.ev-bajada { font-size: 16px; line-height: 1.55; }
+.ev-datos { color: var(--muted); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.ev-marcas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 260px; }
+.ev-marca { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 14px 6px 10px; border-radius: var(--r-pill); background: var(--c); color: var(--bg); font-size: 13px; font-weight: 500; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; }
+.ev-marca--costo { background: none; box-shadow: inset 0 0 0 1.5px var(--c); color: var(--c); }
+
+.ev-metodo { padding-top: 48px; border-top: 1px solid var(--hairline); }
+.ev-metodo__g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; }
+.ev-metodo__g > div { display: grid; gap: 10px; align-content: start; }
+.ev-metodo h3 { font: 400 22px / 1.25 var(--font-sans); letter-spacing: -0.015em; }
+.ev-metodo__g p { color: var(--muted); font-size: 16px; }
+.ev-ant ul { columns: 2; column-gap: 48px; }
+.ev-ant li { display: flex; flex-wrap: wrap; gap: 2px 12px; break-inside: avoid; padding: 8px 0; }
+.ev-ant span { color: var(--muted); font-size: 15px; }
+.ev .g3-cta { height: 460px; }
+
+/* Ficha */
+.ev-ficha { gap: 64px; }
+.ev-ficha__h { display: grid; gap: 22px; justify-items: start; }
+.ev-volver { color: var(--muted); }
+.ev-ficha__h h1 { font: 400 clamp(38px, 5.6cqw, 84px) / 1.02 var(--font-sans); letter-spacing: -0.04em; text-wrap: balance; overflow-wrap: anywhere; max-width: 18ch; }
+.ev-ficha__h h1.ev-largo { font-size: clamp(32px, 3.7cqw, 56px); line-height: 1.08; max-width: 24ch; }
+.ev-ficha__h .g3-lead { max-width: 62ch; }
+/* La entrada parte arriba, junto al título, y acompaña al texto. En una columna queda entre los dos. */
+.ev-ficha__g { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto 1fr; gap: 64px 80px; align-items: start; }
+.ev-ficha__g > .ent { grid-column: 2; grid-row: 1 / span 2; }
+.ev-ficha__h, .ev-texto { grid-column: 1; }
+.ev-texto { display: grid; gap: 22px; max-width: 68ch; }
+.ev-texto p { font-size: 17px; line-height: 1.7; }
+.ev-texto .ev-entrada { font-size: 22px; line-height: 1.5; }
+.ev-texto .meta { font-size: 14px; line-height: 1.6; margin-top: 12px; }
+/* Entrada: los datos del evento. Nada la recorta, para que el menú del calendario pueda salir de ella. */
+.ent { border-radius: var(--r-card); background: var(--surface); }
+/* Fija al bajar solo si cabe entera: en una pantalla baja escondería «Inscribirme» */
+@media (min-height: 1240px) {
+  .ent { position: sticky; top: 112px; }
+}
+.ent__top { position: relative; overflow: hidden; display: grid; align-content: space-between; justify-items: start; gap: 40px; min-height: 260px; padding: 28px 32px 30px; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--c-suave, var(--c)); color: var(--bg); }
+.ent__ico { position: absolute; right: -30px; bottom: -34px; width: 190px; height: 190px; stroke-width: 1.4; opacity: 0.16; }
+.ent__cuenta { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: var(--r-pill); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 500; }
+.ent__cuenta[data-faltan]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ent__fecha { position: relative; z-index: 1; align-self: end; }
+.ent__fecha time > span:not(.vh) { display: grid; }
+.ent__dias { font: 400 104px / 0.82 var(--font-sans); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; margin-left: -4px; white-space: nowrap; }
+.ent__dias--largo { font-size: 46px; line-height: 1; letter-spacing: -0.04em; margin-left: 0; }
+.ent__mes { margin-top: 18px; font-size: 24px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 500; }
+.ent__mes::first-letter, .ent__sem::first-letter { text-transform: uppercase; }
+.ent__sem { font-size: 16px; line-height: 1.4; }
+/* Corte de talón: dos muescas del color de la página y la línea de puntos */
+.ent__corte { position: relative; height: 32px; }
+.ent__corte::before { content: ""; position: absolute; left: 32px; right: 32px; top: 15px; border-top: 2px dashed var(--step); }
+.ent__corte::after { content: ""; position: absolute; inset: 0 -1px; background: radial-gradient(circle at 0 50%, var(--bg) 15px, transparent 15.6px) left / 50% 100% no-repeat, radial-gradient(circle at 100% 50%, var(--bg) 15px, transparent 15.6px) right / 50% 100% no-repeat; }
+.ent__datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 8px 20px 0; }
+.ent dt { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.ent dt .ico { width: 18px; height: 18px; color: var(--c); }
+.ent dd { font-size: 18px; line-height: 1.3; font-weight: 500; overflow-wrap: anywhere; }
+.ent__lugar, .ent__m--ancho, .ent__org { grid-column: 1 / -1; }
+.ent__lugar { display: grid; gap: 8px; padding: 0 12px 12px; }
+.ent__lugar dd { font-size: 20px; line-height: 1.35; font-weight: 400; text-wrap: pretty; }
+.ent__m { display: grid; gap: 10px; align-content: space-between; padding: 16px 18px; border-radius: var(--r-control); background: var(--bg); }
+.ent__m--cierre dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ent__m--cierre dd span { padding: 4px 12px; border-radius: var(--r-pill); background: var(--surface); font-size: 13px; }
+.ent__m--cierre.is-urgente dd span { background: var(--signal); color: var(--bg); }
+.ent__m--cierre.is-urgente dt .ico { color: var(--signal); }
+.ent__org { padding: 10px 12px 0; }
+.ent__org dd { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; align-items: center; font-size: 16px; font-weight: 400; }
+.ent__org small { display: block; color: var(--muted); font-size: 13px; }
+.ent__org .ev-logo, .ent__orgi { width: 52px; height: 52px; border-radius: 16px; }
+.ent__orgi { display: grid; place-items: center; background: var(--bg); color: var(--c); }
+.ent__acc { display: grid; gap: 12px; padding: 24px 20px 20px; }
+.ent__acc .cta { justify-content: space-between; }
+.ent__acc .pill-s { justify-self: stretch; }
+
+/* Menú de calendarios: el aspecto de la lista del Dropdown, pero son enlaces */
+.mcal { position: relative; }
+.mcal summary { width: 100%; cursor: pointer; list-style: none; }
+.mcal summary::-webkit-details-marker { display: none; }
+.mcal__chev { transition: rotate var(--dur) var(--ease); }
+.mcal .pill-s:hover .ico { translate: none; }
+.mcal[open] .mcal__chev { rotate: 180deg; }
+.mcal[open] { z-index: 20; }
+.mcal__l { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; margin: 0; padding: 6px; list-style: none; border-radius: var(--r-control); background: var(--bg); box-shadow: 0 30px 60px -20px #000C, inset 0 0 0 1px var(--hairline-strong); animation: dd-in 0.18s var(--ease); }
+.mcal.is-up .mcal__l { top: auto; bottom: calc(100% + 8px); }
+.ev .mcal__l a { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 56px; padding: 8px 14px; border-radius: 14px; text-decoration: none; }
+.mcal__l a:hover, .mcal__l a:focus-visible { background: var(--surface); }
+.mcal__l b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.mcal__l small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+@media (prefers-reduced-motion: reduce) {
+  .mcal__l { animation: none; }
+}
+
+@container (max-width: 1100px) {
+  .ev-cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ev-cifras li:first-child:nth-last-child(3n + 2) { grid-column: span 2; }
+  .ev-cifras b { font-size: 72px; }
+  .ev-cifras .ico { --s: clamp(116px, 17cqw, 164px); }
+  .ev-fila { grid-template-columns: 110px 64px minmax(0, 1fr); }
+  .ev-dia { display: grid; gap: 6px; }
+  .ev-fila .ev-marcas { grid-column: 3; justify-content: flex-start; max-width: none; }
+  .ev-ficha__g { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 48px; }
+}
+@container (max-width: 860px) {
+  .ev-paneles, .ev-metodo__g, .ev-ficha__g { grid-template-columns: minmax(0, 1fr); }
+  .ev-ficha__g { grid-template-rows: none; gap: 40px; }
+  .ev-ficha__g > * { grid-column: 1; grid-row: auto; }
+  .ev-ficha__g > .ent { position: static; grid-column: 1; grid-row: auto; }
+  .ev-ant ul { columns: 1; }
+}
+@container (max-width: 640px) {
+  .ev-intro { gap: 28px; padding-top: 24px; }
+  .ev-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ev-cifras li:first-child:nth-last-child(n) { grid-column: auto; }
+  .ev-cifras li:first-child:nth-last-child(odd) { grid-column: span 2; }
+  .ev-cifras li { min-height: 152px; padding: 18px 18px 16px; }
+  .ev-cifras span { font-size: 15px; }
+  .ev-cifras b { font-size: clamp(44px, 15.4cqw, 60px); }
+  .ev-cifras .ico { --s: clamp(76px, 25cqw, 112px); }
+  .ev-panel { min-height: 400px; }
+  .ev-panel__c { padding: 32px 20px 96px; }
+  .ev-panel__c .ev-panel__f { font-size: 17px; }
+  .ev-filtros .chp { min-height: 44px; padding: 6px 16px; }
+  .ev-filtros .chp-in:checked + .chp { padding-left: 16px; }
+  .ev-ciudad { width: 100%; }
+  .ev-fila { grid-template-columns: 56px minmax(0, 1fr); gap: 10px 16px; padding: 22px 0; }
+  .ev-fila .ev-logo { grid-column: 1; width: 48px; height: 48px; border-radius: 14px; }
+  .ev-fila .ev-logo .ico { width: 24px; height: 24px; }
+  .ev-fila .ev-dia { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; }
+  .ev-fila .ev-marcas { grid-column: 2; }
+  .ev-fila--sigue .ev-dia { display: none; }
+  .ev-logo--xl { width: 64px; height: 64px; border-radius: 18px; }
+  .ev-fila--sigue { padding-top: 0; }
+  .ev-dia b { font-size: 40px; min-width: 0; }
+  .ev-dia span:not(.vh) { font-size: 13px; }
+  .ev-cuerpo h4 { font-size: 20px; }
+  .ev-ficha { gap: 40px; }
+  .ent__top { min-height: 220px; padding: 22px 24px 26px; }
+  .ent__dias { font-size: clamp(72px, 25cqw, 104px); }
+  .ent__dias--largo { font-size: clamp(30px, 10.5cqw, 46px); }
+  .ent__datos { padding-inline: 14px; }
+  .ent__m { padding: 14px 16px; }
+  .ent__acc { padding: 20px 14px 14px; }
+  .ev-texto .ev-entrada { font-size: 19px; }
+  .ev-texto p { font-size: 16px; }
+}

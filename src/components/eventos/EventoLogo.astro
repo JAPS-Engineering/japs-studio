@@ -1,0 +1,15 @@
+---
+/** Logo de quien organiza. Sin logo publicable, el ícono del tipo en su color:
+ *  ninguna fila queda sin imagen. */
+import Icon from '../site/Icon.astro';
+import { logoSrc, type Evento } from '../../lib/agenda';
+
+interface Props {
+  evento: Evento;
+  grande?: boolean;
+  lazy?: boolean;
+}
+const { evento, grande = false, lazy = true } = Astro.props;
+const src = logoSrc(evento);
+---
+<span class:list={['ev-logo', { 'ev-logo--xl': grande, 'ev-logo--icono': !src }]} data-color={evento.tipo}>{src ? <img src={src} alt={evento.organizador ? `Logo de ${evento.organizador}` : ''} width="192" height="192" loading={lazy ? 'lazy' : undefined} decoding="async" /> : <Icon name={`ev-${evento.tipo}`} />}</span>

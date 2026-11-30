@@ -11,7 +11,7 @@
   const root = document.documentElement;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Páginas del sitio, con y sin extensión. Llegar desde una de ellas es navegación interna.
-  const isSitePage = url => url.origin === location.origin && /^\/(?:(?:index|portafolio|contacto)(?:\.html)?)?$/.test(url.pathname);
+  const isSitePage = url => url.origin === location.origin && /^\/(?:(?:index|portafolio|contacto)(?:\.html)?|eventos(?:\/[^/]*)?)?$/.test(url.pathname);
   const nav = performance.getEntriesByType("navigation")[0];
   let internal = nav?.type === "back_forward" || nav?.type === "reload";
   try { internal ||= !!document.referrer && isSitePage(new URL(document.referrer)); } catch (_) {}

@@ -1,0 +1,68 @@
+---
+/**
+ * Los datos del evento como una entrada: arriba, la fecha sobre el color del
+ * tipo; un corte de talón; abajo, los datos y las acciones. Las cuentas («Faltan
+ * 18 días») las pone el navegador: escritas al construir quedarían viejas.
+ */
+import EventoLogo from './EventoLogo.astro';
+import MenuCalendario from './MenuCalendario.astro';
+import Cta from '../site/Cta.astro';
+import Icon from '../site/Icon.astro';
+import { cuando, donde, enlaceOrganizador, equipo, fechaGrande, fechaLarga, gratis, horario, logoSrc, type Evento } from '../../lib/agenda';
+
+interface Props {
+  evento: Evento;
+}
+const { evento } = Astro.props;
+const fecha = fechaGrande(evento);
+const mosaicos = (
+  [
+    ['Horario', horario(evento), 'hora'],
+    ['Costo', evento.costo, gratis(evento) ? 'gratis' : 'pago'],
+    ['Participación', equipo(evento), evento.participacion === 'individual' ? 'persona' : 'meetup'],
+  ] as [string, string, string][]
+).filter(([, valor]) => valor);
+---
+<aside class="ent" data-ficha data-color={evento.tipo} data-inicio={evento.inicio.slice(0, 10)} data-fin={evento.fin.slice(0, 10)} data-termina={evento.termina} aria-label="Datos del evento">
+  <div class="ent__top">
+    <span class="ent__cuenta" data-terminado hidden={!evento.terminado}>Este evento ya terminó</span>
+    <span class="ent__cuenta" data-faltan hidden></span>
+    <p class="ent__fecha"><span class="vh">Cuándo: </span><time datetime={evento.inicio}><span class="vh">{cuando(evento)}</span><span aria-hidden="true"><b class:list={['ent__dias', { 'ent__dias--largo': fecha.largo }]}>{fecha.dias}</b><span class="ent__mes">{fecha.mes}</span><span class="ent__sem">{fecha.detalle}</span></span></time></p>
+    <Icon name={`ev-${evento.tipo}`} class="ent__ico" />
+  </div>
+  <div class="ent__corte" aria-hidden="true"></div>
+  <dl class="ent__datos">
+    <div class="ent__lugar"><dt><Icon name="ev-lugar" />Dónde</dt><dd>{donde(evento)}</dd></div>
+    {mosaicos.map(([nombre, valor, icono], i) => <div class:list={['ent__m', { 'ent__m--ancho': mosaicos.length % 2 === 1 && i === mosaicos.length - 1 }]}><dt><Icon name={`ev-${icono}`} />{nombre}</dt><dd>{valor}</dd></div>)}
+    {evento.cierre && <div class="ent__m ent__m--ancho ent__m--cierre" data-cierre={evento.cierre}><dt><Icon name="ev-cierre" />Cierre de inscripción</dt><dd><time datetime={evento.cierre}>{fechaLarga(evento.cierre)}</time><span data-cierra hidden></span></dd></div>}
+    {evento.organizador && <div class="ent__org"><dt class="vh">Organiza</dt><dd>{logoSrc(evento) ? <EventoLogo evento={evento} /> : <span class="ent__orgi"><Icon name="ev-organiza" /></span>}<span><small aria-hidden="true">Organiza</small>{evento.organizador}</span></dd></div>}
+  </dl>
+  <div class="ent__acc" data-acciones hidden={evento.terminado}><Cta href={enlaceOrganizador(evento)} label="Inscribirme" icon="out" target="_blank" rel="noopener" large /><MenuCalendario evento={evento} /></div>
+  {evento.terminado && <div class="ent__acc"><a class="pill-s" href={enlaceOrganizador(evento)} target="_blank" rel="noopener">Sitio del organizador<Icon name="out" small /></a></div>}
+</aside>
+
+<script>
+  // Días de calendario en Chile, no horas: «mañana» es mañana aunque falten tres horas
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
+  const dias = (hasta: string) => Math.round((Date.parse(hasta) - Date.parse(hoy)) / 86_400_000);
+
+  document.querySelectorAll<HTMLElement>('[data-ficha]').forEach((ent) => {
+    const d = ent.dataset;
+    if (Date.parse(d.termina!) <= Date.now()) {
+      ent.querySelector<HTMLElement>('[data-terminado]')!.hidden = false;
+      ent.querySelector<HTMLElement>('[data-acciones]')!.hidden = true;
+      return;
+    }
+    const n = dias(d.inicio!);
+    const faltan = ent.querySelector<HTMLElement>('[data-faltan]')!;
+    faltan.textContent = n > 1 ? `Faltan ${n} días` : n === 1 ? 'Es mañana' : n === 0 ? 'Es hoy' : 'En curso';
+    faltan.hidden = false;
+    const cierre = ent.querySelector<HTMLElement>('[data-cierre]');
+    if (!cierre) return;
+    const c = dias(cierre.dataset.cierre!);
+    const texto = cierre.querySelector<HTMLElement>('[data-cierra]')!;
+    texto.textContent = c > 1 ? `Quedan ${c} días` : c === 1 ? 'Cierra mañana' : c === 0 ? 'Cierra hoy' : 'Ya cerró';
+    texto.hidden = false;
+    cierre.classList.toggle('is-urgente', c >= 0 && c <= 7);
+  });
+</script>

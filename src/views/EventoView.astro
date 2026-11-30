@@ -1,0 +1,40 @@
+---
+/** /eventos/<slug>: la ficha de un evento con descripción propia. Los datos que
+ *  cambian (fecha, lugar, costo) van a un lado y nunca dentro del texto. */
+import Base from '../layouts/Base.astro';
+import '../styles/portafolio.css';
+import '../styles/eventos.css';
+import EventoLogo from '../components/eventos/EventoLogo.astro';
+import EventoMarca from '../components/eventos/EventoMarca.astro';
+import EventoEntrada from '../components/eventos/EventoEntrada.astro';
+import EventoFila from '../components/eventos/EventoFila.astro';
+import Icon from '../components/site/Icon.astro';
+import { EVENTOS_PATH, enBreve, enlaceOrganizador, expira, fechaLarga, relacionados, tituloSeo, type Evento } from '../lib/agenda';
+import { abs, fichaSchema } from '../lib/schema-eventos';
+
+interface Props {
+  evento: Evento;
+}
+const { evento } = Astro.props;
+const otros = relacionados(evento);
+const parrafos = evento.descripcion.split(/\n\s*\n/);
+---
+<Base title={tituloSeo(evento)} description={evento.bajada} canonicalPath={evento.href} ogImage={`/img/og/eventos-${evento.tipo}.jpg`} noindex={!evento.indexable} unavailableAfter={expira(evento)}
+  feed={{ href: abs(`${EVENTOS_PATH}feed.xml`), title: 'Agenda tech Chile' }} schema={fichaSchema(evento)} sub>
+<div class="cq"><article class="pp ev ev-ficha">
+  <div class="ev-ficha__g">
+    <header class="ev-ficha__h"><a class="tlink ev-volver" href={EVENTOS_PATH}><Icon name="left" small />Eventos tech en Chile</a><EventoLogo evento={evento} grande lazy={false} /><EventoMarca tipo={evento.tipo} ciudad={evento.ciudad} /><h1 class:list={{ 'ev-largo': evento.titulo.length > 45 }}>{evento.titulo}</h1><p class="g3-lead">{enBreve(evento)}</p></header>
+    <EventoEntrada evento={evento} />
+    <div class="ev-texto"><h2 class="ev-h2">De qué se trata</h2><p class="ev-entrada">{evento.bajada}</p>{parrafos.map((p) => <p>{p}</p>)}
+      <p class="meta">Resumen de JAPS Studio, redactado con ayuda de IA y revisado por una persona el <time datetime={evento.modificado}>{fechaLarga(evento.modificado)}</time>. No organizamos este evento: confirma la fecha, el lugar y la inscripción en el <a href={enlaceOrganizador(evento)} target="_blank" rel="noopener">sitio del organizador</a>.</p></div>
+  </div>
+  {otros.length > 0 && <section class="ev-otros" aria-labelledby="ev-otros" data-bloque><h2 class="ev-h2" id="ev-otros">Otros eventos próximos</h2><ol class="ev-filas">{otros.map((o) => <EventoFila evento={o} conMes />)}</ol></section>}
+</article></div>
+</Base>
+
+<script>
+  // Entre un despliegue y otro, lo que terminó deja de ofrecerse
+  const pasado = (el: HTMLElement) => Date.parse(el.dataset.termina ?? '') <= Date.now();
+  document.querySelectorAll<HTMLElement>('[data-evento]').forEach((f) => (f.hidden = pasado(f)));
+  document.querySelectorAll<HTMLElement>('[data-bloque]').forEach((b) => (b.hidden = !b.querySelector('[data-evento]:not([hidden])')));
+</script>

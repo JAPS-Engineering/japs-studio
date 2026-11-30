@@ -1,0 +1,53 @@
+---
+/**
+ * «Agregar a mi calendario»: un menú de enlaces comunes. Es un <details>, así
+ * que funciona sin JavaScript; el script solo lo cierra, lo abre hacia donde
+ * cabe y pone primero el calendario del dispositivo.
+ */
+import Icon from '../site/Icon.astro';
+import { site } from '../../data/site';
+import { EVENTOS_PATH, enlacesCalendario, type Evento } from '../../lib/agenda';
+
+interface Props {
+  evento: Evento;
+}
+const { evento } = Astro.props;
+const e = enlacesCalendario(evento, site.url);
+const ics = `${EVENTOS_PATH}${evento.slug}.ics`;
+const opciones = [
+  { k: 'google', icono: 'cal-google', nombre: 'Google Calendar', href: e.google },
+  { k: 'apple', icono: 'cal-apple', nombre: 'Apple Calendar', href: ics, nota: 'iPhone, iPad y Mac' },
+  { k: 'outlook', icono: 'cal-outlook', nombre: 'Outlook', href: e.outlook, movil: e.outlookMovil, nota: 'Cuenta personal' },
+  { k: 'empresa', icono: 'cal-outlook', nombre: 'Outlook de empresa', href: e.empresa, movil: e.empresaMovil, nota: 'Microsoft 365' },
+];
+---
+<details class="mcal" data-mcal><summary class="pill-s"><Icon name="ev-otro" small />Agregar a mi calendario<Icon name="chev" small class="mcal__chev" /></summary><ul class="mcal__l">{opciones.map((o) => <li data-k={o.k}><a href={o.href} data-movil={o.movil} target={o.k === 'apple' ? undefined : '_blank'} rel={o.k === 'apple' ? undefined : 'noopener'}><Icon name={o.icono} /><span><b>{o.nombre}</b>{o.nota && <small>{o.nota}</small>}</span></a></li>)}<li data-k="ics"><a href={ics} download={`${evento.slug}.ics`}><Icon name="down" /><span><b>Descargar .ics</b><small>Cualquier otro calendario</small></span></a></li></ul></details>
+
+<script>
+  const ua = navigator.userAgent;
+  const apple = /iPhone|iPad|Macintosh/.test(ua);
+  const movil = /iPhone|iPad|Android/.test(ua) || (apple && navigator.maxTouchPoints > 1);
+
+  document.querySelectorAll<HTMLDetailsElement>('[data-mcal]').forEach((menu) => {
+    const boton = menu.querySelector('summary')!;
+    const lista = menu.querySelector('ul')!;
+    if (apple) lista.prepend(lista.querySelector('[data-k="apple"]')!);
+    if (movil) lista.querySelectorAll<HTMLAnchorElement>('a[data-movil]').forEach((a) => (a.href = a.dataset.movil!));
+
+    menu.addEventListener('toggle', () => {
+      if (!menu.open) return menu.classList.remove('is-up');
+      const r = boton.getBoundingClientRect();
+      const abajo = innerHeight - r.bottom - 24;
+      menu.classList.toggle('is-up', lista.offsetHeight > abajo && r.top - 110 > abajo);
+    });
+    const cerrar = (foco = false) => {
+      if (!menu.open) return;
+      menu.open = false;
+      if (foco) boton.focus();
+    };
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) cerrar(); });
+    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(true); });
+    menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) cerrar(); });
+    lista.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) cerrar(); });
+  });
+</script>

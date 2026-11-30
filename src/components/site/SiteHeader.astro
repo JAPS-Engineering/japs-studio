@@ -9,18 +9,20 @@ import EngMark from './EngMark.astro';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import PartnerSwitch from './PartnerSwitch.astro';
-import { navLinks, routes } from '../../data/nav';
+import { headerLinks, routes } from '../../data/nav';
 import { productHref, products } from '../../data/productos';
 import { engineering } from '../../data/site';
 
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-const current = (href: string) => (href === path ? 'page' : undefined);
+/** Una ficha pertenece a su sección: /eventos/<slug> deja activo «Eventos». */
+const current = (href: string) =>
+  href.replace(/(.)\/$/, '$1') === path || (href === routes.events && path.startsWith(href)) ? 'page' : undefined;
 const [first] = products;
 ---
 <div class="frame site-top cq" data-p="top"><div class="frame__in"><header class="hd h1">
   <Logo />
   <nav class="links" aria-label="Principal">{
-    navLinks.map((link) =>
+    headerLinks.map((link) =>
       link.href === routes.portfolio ? (
         <span class="pf"><a class="lnk pf__btn" href={link.href} aria-current={current(link.href)} aria-haspopup="true" aria-expanded="false">{link.label} <span class="caret" aria-hidden="true"></span></a><span class="pf__panel" role="group" aria-label="Portafolio"><span class="pf__list"><span class="pf__k">Nuestras soluciones</span>{
           products.map((p, i) => (
@@ -39,7 +41,7 @@ const [first] = products;
   <Cta class="only-s" href={routes.contact} label="Construye con nosotros" iconOnly />
   <span class="only-m"><button class="round js-menu" type="button" aria-label="Abrir menú"><Icon name="menu" /></button></span>
 </header><div class="pop" aria-hidden="true">{
-  navLinks.map((link) =>
+  headerLinks.map((link) =>
     link.href === routes.portfolio ? (
       <Fragment><a href={link.href}>{link.label}</a><span class="pf-minis">{products.map((p) => <span class="pf-mini"><span class="pfb pfb--s" style={`background:${p.logoBg}`}><img src={p.logo} alt="" width="28" height="28" /></span><span>{p.name}</span></span>)}</span></Fragment>
     ) : (
