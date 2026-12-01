@@ -38,15 +38,26 @@
 
 .ev-cifras b.ev-dos { zoom: 0.72; }
 
-/* Hackatones: panel con foto y la acción en la muesca */
+/* Destacados: panel con foto, o con el color del tipo, y la acción en la muesca */
 .ev-hacks, .ev-cal, .ev-metodo, .ev-ant, .ev-otros { display: grid; gap: 32px; min-width: 0; }
 .ev-paneles { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; }
-.ev-paneles--uno { grid-template-columns: minmax(0, 1fr); }
+.ev-paneles[data-disposicion="uno"] { grid-template-columns: minmax(0, 1fr); }
+.ev-paneles[data-disposicion="mitades"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ev-paneles[data-disposicion="tres"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ev-paneles[data-disposicion="uno_dos"] > .ev-panel--mayor { grid-row: span 2; }
 /* El alto lo da el contenido: un nombre o una sede largos no se salen de la foto */
 .ev-panel { display: grid; min-height: 480px; }
 .ev-panel[hidden] { display: none; }
 .ev .ev-panel > .rnd { position: relative; inset: auto; display: grid; }
-.ev-panel .nt { --r: 42px; }
+/* Toda la tarjeta lleva al evento, también la muesca alrededor del botón */
+.ev-panel__a { position: absolute; inset: 0; z-index: 2; -webkit-tap-highlight-color: transparent; }
+.ev-panel .nt { --r: 42px; pointer-events: none; }
+.ev-panel .nt .cta { pointer-events: auto; }
+.ev-panel:has(.ev-panel__a:hover) .cta { background: var(--accent-hover); }
+.ev-panel:has(.ev-panel__a:hover) .cta__ico { rotate: -45deg; }
+.ev-panel .ph, .ev-panel__i { transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ev-panel:has(.ev-panel__a:hover) :is(.ph, .ev-panel__i) { scale: 1.03; }
+@media (prefers-reduced-motion: reduce) { .ev-panel .ph, .ev-panel__i { transition: none; } .ev-panel:has(.ev-panel__a:hover) :is(.ph, .ev-panel__i) { scale: none; } }
 .ev-panel .ev-marcas { justify-content: flex-start; max-width: none; padding-top: 4px; }
 .ev-panel .ev-marca--costo { background: var(--glass); }
 .ev-panel__c { position: relative; z-index: 2; display: grid; align-content: end; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 48px 40px 132px; min-width: 0; }
@@ -54,6 +65,19 @@
 .ev-panel__c h3 { font: 400 clamp(30px, 3.6cqw, 54px) / 1.04 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
 .ev-panel__c p { font-size: 16px; line-height: 1.45; max-width: 46ch; }
 .ev-panel__c .ev-panel__f { font-size: 20px; font-weight: 500; color: var(--accent); }
+
+.ev-panel__c h3.ev-largo { font-size: clamp(26px, 2.8cqw, 42px); line-height: 1.1; }
+/* En columnas angostas, un cuerpo menor */
+[data-disposicion="tres"] .ev-panel__c, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__c { padding: 40px 28px 124px; }
+[data-disposicion="tres"] .ev-panel__c h3, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__c h3 { font-size: clamp(26px, 2.5cqw, 38px); line-height: 1.1; }
+[data-disposicion="tres"] .ev-panel__c .ev-panel__f, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__f { font-size: 17px; }
+[data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) { min-height: 380px; }
+/* Sin foto: el color del tipo, con su ícono en la esquina */
+.ev-panel__color .rnd__clip { background: var(--c-suave, var(--c)); }
+.ev-panel--color .ev-panel__c, .ev-panel--color .ev-panel__c .ev-panel__f { color: var(--bg); }
+.ev-panel--color .ev-marca { --c: var(--bg); background: var(--bg); color: var(--c-suave, #fff); border-color: var(--bg); }
+.ev-panel__i { --s: clamp(150px, 15cqw, 230px); position: absolute; z-index: 1; top: calc(var(--s) * -0.1); right: calc(var(--s) * -0.1); width: var(--s); height: var(--s); color: var(--bg); opacity: 0.9; stroke-width: 1.5; }
+.ev-panel__color { overflow: hidden; }
 
 .ev-panel .scrim { background: linear-gradient(0deg, #020304F2 0%, #020304C7 48%, #02030426 100%); }
 
@@ -201,7 +225,8 @@
   .ev-ficha__g { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 48px; }
 }
 @container (max-width: 860px) {
-  .ev-paneles, .ev-metodo__g, .ev-ficha__g { grid-template-columns: minmax(0, 1fr); }
+  .ev-paneles, .ev-paneles[data-disposicion], .ev-metodo__g, .ev-ficha__g { grid-template-columns: minmax(0, 1fr); }
+  .ev-paneles > .ev-panel--mayor { grid-row: auto; }
   .ev-ficha__g { grid-template-rows: none; gap: 40px; }
   .ev-ficha__g > * { grid-column: 1; grid-row: auto; }
   .ev-ficha__g > .ent { position: static; grid-column: 1; grid-row: auto; }
