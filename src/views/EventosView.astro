@@ -20,7 +20,8 @@ const description = 'Calendario de hackatones, talleres, conferencias y meetups 
 const proponer = `mailto:${site.email}?subject=${encodeURIComponent('Evento para la agenda tech')}&body=${encodeURIComponent('Nombre del evento:\nFecha y hora:\nCiudad y lugar:\nSitio o inscripción:\n')}`;
 
 const hackatones = vigentes.filter((e) => e.tipo === 'hackaton').slice(0, 2);
-const fotos = ['/img/heros/taller.jpg', '/img/heros/laboratorio.jpg'];
+// Fondos editoriales ilustrativos, no fotos oficiales de los eventos.
+const fotos = ['/img/heros/hackaton-infraestructura.jpg', '/img/heros/hackaton-construccion.jpg'];
 
 /* Meses, y dentro de cada uno las filas en orden. */
 const meses: { clave: string; nombre: string; anio: number; filas: { evento: Evento; primero: boolean }[] }[] = [];
@@ -96,7 +97,7 @@ const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].
       <ul>{anteriores.slice(0, 12).map((e) => <li><a href={e.href}>{e.titulo}</a><span>{cuando(e)}</span></li>)}</ul></section>
   )}
 
-  <section class="stage g3-cta m-flow" aria-labelledby="ev-proponer"><RoundPhoto src="/img/heros/conversacion.jpg" scrim="all" /><div class="g3-cta__c"><h3 id="ev-proponer">¿Organizas un evento tech?</h3><p>Cuéntanos cuándo y dónde es, y lo revisamos para sumarlo a la agenda.</p></div>
+  <section class="stage g3-cta m-flow" aria-labelledby="ev-proponer"><RoundPhoto src="/img/heros/agenda-comunidad.jpg" scrim="all" /><div class="g3-cta__c"><h3 id="ev-proponer">¿Organizas un evento tech?</h3><p>Cuéntanos cuándo y dónde es, y lo revisamos para sumarlo a la agenda.</p></div>
     <div class="nt nt--b"><Cta href={proponer} label="Proponer un evento" large /></div></section>
 </div></div>
 </Base>

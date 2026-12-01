@@ -113,6 +113,7 @@
 .ev-ant li { display: flex; flex-wrap: wrap; gap: 2px 12px; break-inside: avoid; padding: 8px 0; }
 .ev-ant span { color: var(--muted); font-size: 15px; }
 .ev .g3-cta { height: 460px; }
+.ev .g3-cta .scrim--all { background: linear-gradient(0deg, #020304D9 0%, #02030491 45%, #0203048C 100%); }
 
 /* Ficha */
 .ev-ficha { gap: 64px; }
@@ -215,6 +216,8 @@
   .ev-cifras span { font-size: 15px; }
   .ev-cifras b { font-size: clamp(44px, 15.4cqw, 60px); }
   .ev-cifras .ico { --s: clamp(76px, 25cqw, 112px); }
+  .ev .g3-cta .ph { object-position: 16% center; }
+  .ev-panel .ph[src*="/hackaton-"] { object-position: 70% center; }
   .ev-panel { min-height: 400px; }
   .ev-panel__c { padding: 32px 20px 96px; }
   .ev-panel__c .ev-panel__f { font-size: 17px; }
