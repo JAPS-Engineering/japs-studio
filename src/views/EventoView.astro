@@ -26,7 +26,7 @@ const parrafos = evento.descripcion.split(/\n\s*\n/);
     <header class="ev-ficha__h"><a class="tlink ev-volver" href={EVENTOS_PATH}><Icon name="left" small />Eventos tech en Chile</a><EventoLogo evento={evento} grande lazy={false} /><EventoMarca tipo={evento.tipo} ciudad={evento.ciudad} /><h1 class:list={{ 'ev-largo': evento.titulo.length > 45 }}>{evento.titulo}</h1><p class="g3-lead">{enBreve(evento)}</p></header>
     <EventoEntrada evento={evento} />
     <div class="ev-texto"><h2 class="ev-h2">De qué se trata</h2><p class="ev-entrada">{evento.bajada}</p>{parrafos.map((p) => <p>{p}</p>)}
-      <p class="meta">Resumen de JAPS Studio, redactado con ayuda de IA y revisado por una persona el <time datetime={evento.modificado}>{fechaLarga(evento.modificado)}</time>. No organizamos este evento: confirma la fecha, el lugar y la inscripción en el <a href={enlaceOrganizador(evento)} target="_blank" rel="noopener">sitio del organizador</a>.</p></div>
+      <p class="meta">Resumen de JAPS Studio, redactado con ayuda de IA a partir de la página del organizador y actualizado el <time datetime={evento.modificado}>{fechaLarga(evento.modificado)}</time>. No organizamos este evento: confirma la fecha, el lugar y la inscripción en el <a href={enlaceOrganizador(evento)} target="_blank" rel="noopener">sitio del organizador</a>.</p></div>
   </div>
   {otros.length > 0 && <section class="ev-otros" aria-labelledby="ev-otros" data-bloque><h2 class="ev-h2" id="ev-otros">Otros eventos próximos</h2><ol class="ev-filas">{otros.map((o) => <EventoFila evento={o} conMes />)}</ol></section>}
 </article></div>

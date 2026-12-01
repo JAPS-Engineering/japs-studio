@@ -11,17 +11,15 @@ import EventoFila from '../components/eventos/EventoFila.astro';
 import Cta from '../components/site/Cta.astro';
 import Icon from '../components/site/Icon.astro';
 import RoundPhoto from '../components/site/RoundPhoto.astro';
+import Panel from '../components/eventos/EventoPanel.astro';
 import { site } from '../data/site';
 import { EVENTOS_PATH, TIPOS, anteriores, cuando, donde, enlaceOrganizador, fechaLarga, fichas, generado, gratis, horario, mesDe, resumen, vigentes, type Evento } from '../lib/agenda';
+import { paneles, portada } from '../lib/portada';
 import { abs, indiceSchema } from '../lib/schema-eventos';
 
 const title = 'Hackatones y eventos tech en Chile · JAPS Studio';
 const description = 'Calendario de hackatones, talleres, conferencias y meetups de tecnología en Chile, revisado cada semana por JAPS Studio.';
 const proponer = `mailto:${site.email}?subject=${encodeURIComponent('Evento para la agenda tech')}&body=${encodeURIComponent('Nombre del evento:\nFecha y hora:\nCiudad y lugar:\nSitio o inscripción:\n')}`;
-
-const hackatones = vigentes.filter((e) => e.tipo === 'hackaton').slice(0, 2);
-// Fondos editoriales ilustrativos, no fotos oficiales de los eventos.
-const fotos = ['/img/heros/hackaton-infraestructura.jpg', '/img/heros/hackaton-construccion.jpg'];
 
 /* Meses, y dentro de cada uno las filas en orden. */
 const meses: { clave: string; nombre: string; anio: number; filas: { evento: Evento; primero: boolean }[] }[] = [];
@@ -52,12 +50,16 @@ const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].
       {cifras.length > 0 && <ul class="ev-cifras" aria-label="Eventos por tipo">{cifras.map((tipo) => <li data-color={tipo}><span>{nombre(tipo)}</span><b class:list={{ 'ev-dos': porTipo.get(tipo)! > 9 }}>{porTipo.get(tipo)}</b><Icon name={`ev-${tipo}`} /></li>)}</ul>}
     </div></header>
 
-  {hackatones.length > 0 && (
-    <section class="ev-hacks" aria-labelledby="ev-hackatones" data-bloque><h2 class="ev-h2" id="ev-hackatones">Próximas hackatones</h2>
-      <div class:list={['ev-paneles', { 'ev-paneles--uno': hackatones.length === 1 }]}>{hackatones.map((e, i) => (
-        <article class="stage ev-panel" data-evento data-termina={e.termina}><RoundPhoto src={fotos[i]!} scrim="all" lazy={i > 0}>
-          <div class="ev-panel__c"><EventoLogo evento={e} grande lazy={i > 0} /><h3>{e.titulo}</h3><p class="ev-panel__f"><time datetime={e.inicio}>{cuando(e)}</time>{horario(e) && <span>, {horario(e)}</span>}</p><p>{donde(e)}</p><p class="ev-marcas"><EventoMarca tipo={e.tipo} />{e.costo && <EventoMarca costo={e.costo} />}</p></div></RoundPhoto>
-          <div class="nt nt--br">{e.ficha ? <Cta href={e.href} label="Ver la hackatón" aria-label={`Ver la hackatón ${e.titulo}`} /> : <Cta href={enlaceOrganizador(e)} label="Ir al sitio oficial" icon="out" target="_blank" rel="noopener" aria-label={`Ir al sitio oficial de ${e.titulo}`} />}</div></article>
+  {paneles.length > 0 && (
+    <section class="ev-hacks" aria-labelledby="ev-destacados" data-bloque><h2 class="ev-h2" id="ev-destacados" data-automatico={portada.automatico ? 'si' : undefined}>{portada.titulo}</h2>
+      <div class="ev-paneles" data-forma={portada.forma} data-caben={portada.caben} data-disposicion={portada.disposicion}>{paneles.map(({ evento: e, color, src, reserva }, i) => (
+        <article class:list={['stage ev-panel', { 'ev-panel--color': color, 'ev-panel--mayor': i === 0 }]} data-evento data-panel={e.tipo} data-color={color ? e.tipo : undefined} data-termina={e.termina} hidden={reserva}>
+          <Panel src={src} lazy={i > 0}>
+          <div class="ev-panel__c"><EventoLogo evento={e} grande lazy={i > 0} /><h3 class:list={{ 'ev-largo': e.titulo.length > 45 }}>{e.titulo}</h3><p class="ev-panel__f"><time datetime={e.inicio}>{cuando(e)}</time>{horario(e) && <span>, {horario(e)}</span>}</p><p>{donde(e)}</p><p class="ev-marcas"><EventoMarca tipo={e.tipo} />{e.costo && <EventoMarca costo={e.costo} />}</p></div>
+          {color && <Icon name={`ev-${e.tipo}`} class="ev-panel__i" />}</Panel>
+          {/* Toda la tarjeta se puede pulsar. Para el teclado y los lectores de pantalla el enlace es el botón. */}
+          <a class="ev-panel__a" href={e.ficha ? e.href : enlaceOrganizador(e)} target={e.ficha ? undefined : '_blank'} rel={e.ficha ? undefined : 'noopener'} tabindex="-1" aria-hidden="true"></a>
+          <div class="nt nt--br">{e.ficha ? <Cta href={e.href} label={e.tipo === 'hackaton' ? 'Ver la hackatón' : 'Ver el evento'} aria-label={`Ver ${e.titulo}`} /> : <Cta href={enlaceOrganizador(e)} label="Ir al sitio oficial" icon="out" target="_blank" rel="noopener" aria-label={`Ir al sitio oficial de ${e.titulo}`} />}</div></article>
       ))}</div></section>
   )}
 
@@ -88,7 +90,7 @@ const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].
     <div class="ev-metodo__g">
       <div><h3>Qué eventos aparecen</h3><p>Hackatones, competencias, talleres, conferencias, charlas, meetups y lanzamientos de tecnología que ocurren en Chile, con fecha anunciada y abiertos al público.</p></div>
       <div><h3>De dónde salen</h3><p>Cada semana leemos calendarios públicos de comunidades, universidades, gremios y organizadores. Una persona revisa cada evento antes de publicarlo.</p></div>
-      <div><h3>Quién escribe los resúmenes</h3><p>Los resúmenes son nuestros: se redactan con ayuda de IA a partir de la página del organizador y una persona los revisa. Confirma la fecha y el lugar en el sitio oficial antes de ir.</p></div>
+      <div><h3>Quién escribe los resúmenes</h3><p>Los resúmenes son nuestros: se redactan con ayuda de IA a partir de la página del organizador y pueden tener errores. Confirma la fecha y el lugar en el sitio oficial antes de ir.</p></div>
     </div>
     <p class="meta">Actualizado el <time datetime={generado}>{fechaLarga(generado)}</time>. JAPS Studio no organiza estos eventos. También está en <a href={`${EVENTOS_PATH}eventos.json`}>JSON</a>.</p></section>
 
@@ -103,6 +105,8 @@ const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].
 </Base>
 
 <script>
+  import { disposicion, tituloAutomatico, type Forma } from '../lib/portada-forma';
+
   const filtros = document.querySelector<HTMLFormElement>('[data-filtros]');
   const cuenta = document.querySelector<HTMLElement>('[data-cuenta]');
   const sinResultados = document.querySelector<HTMLElement>('[data-sin-resultados]');
@@ -111,6 +115,21 @@ const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].
 
   // El sitio se publica una vez por semana: lo que terminó desde entonces se oculta aquí
   const termino = (el: HTMLElement) => Date.parse(el.dataset.termina ?? '') <= Date.now();
+
+  // Un destacado que terminó deja su lugar al siguiente de la reserva
+  function destacar() {
+    const caja = document.querySelector<HTMLElement>('.ev-paneles');
+    if (!caja) return;
+    const paneles = [...caja.querySelectorAll<HTMLElement>('[data-panel]')];
+    const quedan = paneles.filter((p) => !termino(p)).slice(0, Number(caja.dataset.caben));
+    for (const p of paneles) {
+      p.hidden = !quedan.includes(p);
+      p.classList.toggle('ev-panel--mayor', p === quedan[0]);
+    }
+    caja.dataset.disposicion = disposicion(caja.dataset.forma as Forma, quedan.length);
+    const titulo = document.querySelector<HTMLElement>('#ev-destacados[data-automatico]');
+    if (titulo && quedan.length > 0) titulo.textContent = tituloAutomatico(quedan.map((p) => p.dataset.panel ?? ''));
+  }
 
   function aplicar() {
     const valor = filtros ? new FormData(filtros) : new FormData();
@@ -122,6 +141,7 @@ const nombre = (tipo: Evento['tipo']) => (porTipo.get(tipo) === 1 ? TIPOS[tipo].
       const calza = !d.tipo || ((tipos.length === 0 || tipos.includes(d.tipo)) && (!ciudad || d.ciudad === ciudad) && (!gratis || d.gratis === 'si'));
       el.hidden = termino(el) || !calza;
     }
+    destacar();
     document.querySelectorAll<HTMLElement>('[data-bloque]').forEach((b) => (b.hidden = !b.querySelector('[data-evento]:not([hidden])')));
     // El día va en la primera fila visible de cada fecha
     let previo = '';

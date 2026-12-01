@@ -24,17 +24,18 @@ const evento = (cambios = {}) => ({
   bajada: BAJADA, descripcion: DESCRIPCION, modificado: '2026-11-28', ...cambios,
 });
 
-function construir(eventos, { valido = true, extra = {} } = {}) {
+function construir(eventos, { valido = true, extra = {}, portada } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'eventos-'));
   temporales.push(dir);
   writeFileSync(join(dir, 'datos.json'), JSON.stringify({ version: 1, generado: '2026-11-30T10:00:00-03:00', eventos, ...extra }));
+  if (portada) writeFileSync(join(dir, 'portada.json'), JSON.stringify({ version: 1, titulo: '', forma: 'dos', destacados: [], ...portada }));
   mkdirSync(join(dir, 'logos'));
   writeFileSync(join(dir, 'logos', 'abcdef0123456789.webp'), '');
   try {
     execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build', '--outDir', join(dir, 'dist')], {
       cwd: ROOT,
       stdio: 'pipe',
-      env: { ...process.env, AGENDA_DATOS: join(dir, 'datos.json'), AGENDA_LOGOS: join(dir, 'logos'), AGENDA_AHORA: AHORA, ASTRO_TELEMETRY_DISABLED: '1' },
+      env: { ...process.env, AGENDA_DATOS: join(dir, 'datos.json'), AGENDA_LOGOS: join(dir, 'logos'), AGENDA_PORTADA: join(dir, 'portada.json'), AGENDA_FOTOS: join(dir, 'logos'), AGENDA_AHORA: AHORA, ASTRO_TELEMETRY_DISABLED: '1' },
     });
   } catch (error) {
     if (!valido) return { fallo: `${error.stdout}${error.stderr}` };
@@ -287,4 +288,68 @@ describe('una instantánea inválida rompe el build', () => {
     ['caracteres que invierten el texto', [evento({ titulo: 'Hack ‮ Sur' })]],
   ])
     test(caso, () => assert.match(construir(eventos, { valido: false }).fallo, /instantánea de eventos no es válida/));
+});
+
+describe('destacados', () => {
+  const meetup = evento({ slug: 'meetup-2026', titulo: 'Meetup Sur', tipo: 'meetup', inicio: '2026-12-03', fin: '2026-12-03' });
+  const charla = evento({ slug: 'charla-2026', titulo: 'Charla Sur', tipo: 'charla', bajada: '', descripcion: '', inicio: '2026-12-04', fin: '2026-12-04' });
+  const todos = [meetup, charla, evento()];
+  const ver = (portada, eventos = todos) => {
+    const html = construir(eventos, { portada }).leer('eventos/index.html');
+    const bloque = html.match(/<section class="ev-hacks"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const paneles = [...bloque.matchAll(/<article[^>]*>[\s\S]*?<\/article>/g)].map(([p]) => ({
+      titulo: p.match(/<h3[^>]*>([^<]*)/)[1],
+      oculto: / hidden/.test(p.slice(0, p.indexOf('>'))),
+      foto: p.match(/\/img\/heros\/(\w+)\.jpg/)?.[1] ?? 'color',
+    }));
+    return { titulo: bloque.match(/<h2[^>]*>([^<]*)/)?.[1], disposicion: bloque.match(/data-disposicion="(\w+)"/)?.[1], paneles, visibles: paneles.filter((p) => !p.oculto).map((p) => p.titulo) };
+  };
+
+  test('sin elegir nada: las hackatones primero y después lo que tiene ficha', () => {
+    const r = ver(undefined);
+    assert.deepEqual([r.titulo, r.disposicion, r.visibles], ['Eventos destacados', 'dos', ['Hack Sur 2026', 'Meetup Sur']]);
+    assert.equal(ver(undefined, [evento()]).titulo, 'Próxima hackatón');
+  });
+  test('se respeta lo elegido: orden, título, forma y foto', () => {
+    const r = ver({ titulo: 'No te los pierdas', forma: 'uno_dos', destacados: [{ slug: 'charla-2026', foto: 'mar' }, { slug: 'hack-sur-2026', foto: 'color' }, { slug: 'meetup-2026', foto: '' }] });
+    assert.deepEqual([r.titulo, r.disposicion], ['No te los pierdas', 'uno_dos']);
+    assert.deepEqual(r.paneles.map((p) => [p.titulo, p.foto, p.oculto]), [['Charla Sur', 'sonicali', false], ['Hack Sur 2026', 'color', false], ['Meetup Sur', 'cocreacion', false]]);
+  });
+  test('lo que no cabe queda en reserva, y lo que ya no está se completa solo', () => {
+    const r = ver({ forma: 'uno', destacados: [{ slug: 'ya-no-esta', foto: '' }, { slug: 'meetup-2026', foto: '' }] });
+    assert.deepEqual([r.visibles, r.paneles.map((p) => p.titulo)], [['Meetup Sur'], ['Meetup Sur', 'Hack Sur 2026']]);
+  });
+  test('si quedan menos eventos que lugares, la forma se ajusta', () => {
+    assert.equal(ver({ forma: 'tres' }, [evento(), meetup]).disposicion, 'mitades');
+    assert.equal(ver({ forma: 'uno_dos' }, [evento(), meetup]).disposicion, 'dos');
+    assert.equal(ver({ forma: 'tres' }, [evento()]).disposicion, 'uno');
+  });
+  test('toda la tarjeta lleva al mismo lugar que su botón, y solo el botón recibe el foco', () => {
+    const html = construir(todos, { portada: { forma: 'tres' } }).leer('eventos/index.html');
+    const tarjetas = html.match(/<article class="stage ev-panel[\s\S]*?<\/article>/g);
+    assert.equal(tarjetas.length, 2);
+    const sinFicha = construir([charla], { portada: { destacados: [{ slug: 'charla-2026', foto: '' }] } }).leer('eventos/index.html').match(/<article class="stage ev-panel[\s\S]*?<\/article>/g);
+    for (const t of [...tarjetas, ...sinFicha]) {
+      const [capa] = t.match(/<a class="ev-panel__a"[^>]*>/);
+      const [boton] = t.match(/<a[^>]*class="cta[^>]*>/);
+      const href = (a) => a.match(/href="([^"]*)"/)[1];
+      assert.equal(href(capa), href(boton));
+      assert.equal(/target="_blank"/.test(capa), /target="_blank"/.test(boton));
+      assert.ok(/tabindex="-1"/.test(capa) && /aria-hidden="true"/.test(capa) && !/tabindex/.test(boton));
+    }
+  });
+  test('sin destacados no hay bloque', () => assert.equal(ver({ forma: 'ninguno' }).titulo, undefined));
+  test('una foto subida se muestra, y si falta se usa la que toca', () => {
+    const html = construir(todos, { portada: { destacados: [{ slug: 'meetup-2026', foto: 'abcdef0123456789' }, { slug: 'hack-sur-2026', foto: '0000000000000000' }] } }).leer('eventos/index.html');
+    assert.ok(html.includes('/img/portada/abcdef0123456789.webp') && !html.includes('/img/portada/0000000000000000.webp'));
+  });
+  test('una foto desconocida no rompe la página', () => assert.equal(ver({ destacados: [{ slug: 'meetup-2026', foto: 'inventada' }] }).paneles[0].foto, 'taller'));
+  test('el título no puede traer HTML activo', () => {
+    const html = construir(todos, { portada: { titulo: '<script>alert(1)</script>' } }).leer('eventos/index.html');
+    assert.ok(!html.includes('<script>alert(1)'));
+  });
+  test('una portada con otra forma se rechaza', () => {
+    for (const portada of [{ forma: 'cuatro' }, { titulo: 'x'.repeat(61) }, { sobra: 1 }, { destacados: Array(5).fill({ slug: 'a', foto: '' }) }, { destacados: [{ slug: 'a', foto: '../../x' }] }])
+      assert.match(construir(todos, { portada, valido: false }).fallo, /Los destacados no son válidos/);
+  });
 });

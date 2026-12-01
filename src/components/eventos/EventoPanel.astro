@@ -1,0 +1,7 @@
+---
+/** El fondo de un destacado: una foto del sitio o, sin foto, el color de su tipo. */
+import RoundPhoto from '../site/RoundPhoto.astro';
+interface Props { src: string; lazy?: boolean }
+const { src, lazy = true } = Astro.props;
+---
+{src ? <RoundPhoto src={src} scrim="all" lazy={lazy}><slot /></RoundPhoto> : <div class="rnd ev-panel__color"><div class="rnd__clip" aria-hidden="true"></div><slot /></div>}
