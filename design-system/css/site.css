@@ -188,6 +188,8 @@
 .ft6 .nt--bl .cta--lg .cta__ico { width: 42px; height: 42px; }
 @container (max-width: 640px) {
   .ft6__st > .rnd { height: 300px; }
+  .ft6__st .ph { object-position: 74% center; }
+  .ft6__st .scrim--l { background: linear-gradient(180deg, #020304E6 0%, #020304B8 48%, #02030438 100%); }
   .ft6 .ft3__body { max-width: none; padding: 22px 18px; }
   .ft6 .ft3__body h2 { font-size: 28px; }
   .ft6 .seals { align-items: center; }
