@@ -58,9 +58,10 @@
 .ev-panel .ph, .ev-panel__i { transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .ev-panel:has(.ev-panel__a:hover) :is(.ph, .ev-panel__i) { scale: 1.03; }
 @media (prefers-reduced-motion: reduce) { .ev-panel .ph, .ev-panel__i { transition: none; } .ev-panel:has(.ev-panel__a:hover) :is(.ph, .ev-panel__i) { scale: none; } }
-.ev-panel .ev-marcas { justify-content: flex-start; max-width: none; padding-top: 4px; }
+/* El texto llega hasta abajo: solo las marcas comparten altura con la muesca, y le dejan su ancho */
+.ev-panel .ev-marcas { justify-content: flex-start; max-width: none; padding-top: 4px; margin-right: calc(228px - var(--ev-p, 40px)); }
 .ev-panel .ev-marca--costo { background: var(--glass); }
-.ev-panel__c { position: relative; z-index: 2; display: grid; align-content: end; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 48px 40px 132px; min-width: 0; }
+.ev-panel__c { position: relative; z-index: 2; display: grid; align-content: end; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 48px 40px 40px; min-width: 0; }
 .ev-panel__c .ev-logo { margin-bottom: 6px; }
 .ev-panel__c h3 { font: 400 clamp(30px, 3.6cqw, 54px) / 1.04 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
 .ev-panel__c p { font-size: 16px; line-height: 1.45; max-width: 46ch; }
@@ -68,7 +69,7 @@
 
 .ev-panel__c h3.ev-largo { font-size: clamp(26px, 2.8cqw, 42px); line-height: 1.1; }
 /* En columnas angostas, un cuerpo menor */
-[data-disposicion="tres"] .ev-panel__c, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__c { padding: 40px 28px 124px; }
+[data-disposicion="tres"] .ev-panel__c, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__c { --ev-p: 28px; padding: 40px 28px 32px; }
 [data-disposicion="tres"] .ev-panel__c h3, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__c h3 { font-size: clamp(26px, 2.5cqw, 38px); line-height: 1.1; }
 [data-disposicion="tres"] .ev-panel__c .ev-panel__f, [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) .ev-panel__f { font-size: 17px; }
 [data-disposicion="uno_dos"] .ev-panel:not(.ev-panel--mayor) { min-height: 380px; }
@@ -224,6 +225,11 @@
   .ev-fila .ev-marcas { grid-column: 3; justify-content: flex-start; max-width: none; }
   .ev-ficha__g { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 48px; }
 }
+/* Donde las marcas no caben al lado de la muesca, el texto queda justo sobre ella */
+@container (min-width: 861px) and (max-width: 1180px) {
+  .ev-paneles:not([data-disposicion="uno"]) .ev-panel .ev-panel__c { padding-bottom: 88px; }
+  .ev-paneles:not([data-disposicion="uno"]) .ev-panel .ev-marcas { margin-right: 0; }
+}
 @container (max-width: 860px) {
   .ev-paneles, .ev-paneles[data-disposicion], .ev-metodo__g, .ev-ficha__g { grid-template-columns: minmax(0, 1fr); }
   .ev-paneles > .ev-panel--mayor { grid-row: auto; }
@@ -244,7 +250,8 @@
   .ev .g3-cta .ph { object-position: 16% center; }
   .ev-panel .ph[src*="/hackaton-"] { object-position: 70% center; }
   .ev-panel { min-height: 400px; }
-  .ev-panel__c { padding: 32px 20px 96px; }
+  .ev .ev-paneles[data-disposicion] .ev-panel .ev-panel__c { padding: 32px 20px 80px; }
+  .ev-panel .ev-marcas { margin-right: 0; }
   .ev-panel__c .ev-panel__f { font-size: 17px; }
   .ev-filtros .chp { min-height: 44px; padding: 6px 16px; }
   .ev-filtros .chp-in:checked + .chp { padding-left: 16px; }
